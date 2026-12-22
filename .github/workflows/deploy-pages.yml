@@ -1,0 +1,89 @@
+# Deploys the interactive learning portal to GitHub Pages.
+#
+# Works in BOTH repository layouts without edits:
+#   1. Monorepo:     website code lives in <repo>/website/
+#   2. Standalone:   only the website folder was copied into a new repo
+#                    (package.json at the repo root)
+# The layout is auto-detected from the presence of website/package-lock.json.
+#
+# The site is built with VITE_BASE=/<repo-name>/ so that every asset path,
+# the router basename, and all seeded-content fetches resolve correctly
+# under https://<user>.github.io/<repo-name>/ — no blank pages.
+
+name: deploy-pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+env:
+  # Vite base: the repository name, with leading and trailing slashes.
+  VITE_BASE: /${{ github.event.repository.name }}/
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Detect website directory
+        id: site
+        run: |
+          if [ -f website/package-lock.json ]; then
+            echo "dir=website" >> "$GITHUB_OUTPUT"
+            echo "lock=website/package-lock.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=." >> "$GITHUB_OUTPUT"
+            echo "lock=package-lock.json" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ steps.site.outputs.lock }}
+
+      - name: Install dependencies (deterministic, from the lockfile)
+        run: npm ci
+        working-directory: ${{ steps.site.outputs.dir }}
+
+      - name: Type-check and build
+        run: npm run build
+        working-directory: ${{ steps.site.outputs.dir }}
+        env:
+          # Redundant with the workflow-level env, kept explicit for clarity:
+          # the build must know the sub-path it will be served under.
+          VITE_BASE: /${{ github.event.repository.name }}/
+
+      - name: SPA fallback (index.html -> 404.html)
+        run: cp dist/index.html dist/404.html
+        working-directory: ${{ steps.site.outputs.dir }}
+
+      - name: Disable Jekyll processing
+        run: touch dist/.nojekyll
+        working-directory: ${{ steps.site.outputs.dir }}
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ steps.site.outputs.dir }}/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

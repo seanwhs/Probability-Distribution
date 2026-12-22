@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+
+# Reports and generated artefacts
+distkit-report.docx
+*.log
+
+# Node / website
+node_modules/
+website/dist/
+
+# OS noise
+.DS_Store
+Thumbs.db

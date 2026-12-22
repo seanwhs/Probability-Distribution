@@ -1,0 +1,101 @@
+/* katex css must be imported before everything else (css @import rule) */
+@import "katex/dist/katex.min.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 204 45% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 204 45% 10%;
+    --primary: 192 65% 29%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 199 61% 94%;
+    --secondary-foreground: 192 65% 22%;
+    --muted: 200 30% 94%;
+    --muted-foreground: 203 20% 38%;
+    --accent: 24 92% 55%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 202 35% 88%;
+    --input: 202 35% 84%;
+    --ring: 192 65% 29%;
+    --radius: 0.65rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer utilities {
+  .hero-grid {
+    background-image:
+      radial-gradient(hsl(192 65% 29% / 0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+}
+
+/* KaTeX display blocks: scroll safely on narrow phones */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+
+/* highlight.js token colors (github-light flavoured, compact) */
+.hljs {
+  color: #24292e;
+  background: transparent;
+}
+.hljs-comment,
+.hljs-quote {
+  color: #6a737d;
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst {
+  color: #d73a49;
+}
+.hljs-literal,
+.hljs-number,
+.hljs-string,
+.hljs-doctag {
+  color: #032f62;
+}
+.hljs-title,
+.hljs-section,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class {
+  color: #6f42c1;
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-type {
+  color: #e36209;
+}
+.hljs-built_in,
+.hljs-symbol,
+.hljs-bullet {
+  color: #005cc5;
+}
+.hljs-meta {
+  color: #6a737d;
+}

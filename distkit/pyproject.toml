@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "distkit"
+version = "1.0.0"
+description = "A small, production-minded toolkit for the Poisson and Normal distributions, built from first principles and verified by simulation."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Sean Wong" }]
+keywords = ["probability", "poisson", "normal", "statistics", "education"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+report = ["python-docx>=1.1"]
+plot = ["matplotlib>=3.7"]
+dev = ["pytest>=7.4", "pytest-timeout>=2.3", "scipy>=1.10"]
+
+[project.scripts]
+distkit = "distkit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --timeout=120"
